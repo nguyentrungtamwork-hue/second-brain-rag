@@ -18,7 +18,7 @@ guessing.
 ```mermaid
 flowchart LR
     A[Markdown notes] -->|split by heading<br/>keep breadcrumb| B[Chunks]
-    B -->|OpenAI embeddings| C[(ChromaDB<br/>local, on-disk)]
+    B -->|OpenAI embeddings| C[(NumPy cosine index<br/>local, on-disk)]
     Q[Question] -->|embed| C
     C -->|top-k similar chunks| D[gpt-4o-mini<br/>answer only from context]
     D --> E[Answer + citations<br/>file · heading]
@@ -28,12 +28,14 @@ flowchart LR
   breadcrumb (`H1 > H2 > H3`). That breadcrumb *is* the citation, so sources are precise.
 - **Embeddings** — OpenAI `text-embedding-3-small` (cheap, strong multilingual incl.
   Vietnamese). A custom embedding function keeps ChromaDB from loading its default ONNX model.
-- **Vector store** — ChromaDB, embedded and persisted to a local folder (no server).
+- **Vector store** — a from-scratch cosine-similarity index over **NumPy**, persisted to a
+  local folder. Transparent and dependency-light; swap in ChromaDB / FAISS / LanceDB when the
+  corpus outgrows in-memory search.
 - **Answering** — `gpt-4o-mini` with a strict prompt: answer *only* from retrieved context,
   cite every point, and admit when the notes don't cover it.
 
 ## Tech stack
-Python 3.12 · [uv](https://github.com/astral-sh/uv) · OpenAI API · ChromaDB · python-dotenv
+Python 3.12 · [uv](https://github.com/astral-sh/uv) · OpenAI API · NumPy · python-dotenv
 
 ## Quickstart
 ```bash
@@ -78,7 +80,7 @@ xong test rồi mới gộp tuần tự [nguồn: KHO-TRI-THUC/tu-nguoi-khac/ope
 
 ## Project layout
 ```
-core.py    chunking · embeddings · ChromaDB collection
+core.py    chunking · embeddings · NumPy cosine vector store
 index.py   build the vector index from a notes folder
 hoi.py     ask a question, get a cited answer
 sample_docs/  runnable demo notes (so anyone can try it)

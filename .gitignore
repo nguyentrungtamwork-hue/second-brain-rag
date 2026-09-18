@@ -1,6 +1,8 @@
 # bi mat + du lieu sinh ra — khong bao gio commit
 .env
 .venv/
+.index/
 .chroma/
 __pycache__/
 *.pyc
+diagc.py
