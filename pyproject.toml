@@ -1,0 +1,14 @@
+[project]
+name = "bo-nao-rag"
+version = "0.1.0"
+description = "RAG over a Markdown second-brain, with source citations (CLI)."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "chromadb>=1.5.9",
+    "openai>=3.15.0",
+    "python-dotenv>=1.2.3",
+]
+
+[tool.uv]
+package = false
