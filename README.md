@@ -51,6 +51,9 @@ uv run python hoi.py "What is RAG and why cite sources?"
 Point it at your own notes by setting `BRAIN_DIR` in `.env` (or `python index.py <folder>`).
 
 ## Example
+
+![Cited answers — and a grounded "not found" when the notes don't cover the question](docs/demo.svg)
+
 ```
 $ uv run python hoi.py "cách chạy nhiều agent song song?"
 
@@ -85,3 +88,6 @@ index.py   build the vector index from a notes folder
 hoi.py     ask a question, get a cited answer
 sample_docs/  runnable demo notes (so anyone can try it)
 ```
+
+## License
+Released under the [MIT License](LICENSE).

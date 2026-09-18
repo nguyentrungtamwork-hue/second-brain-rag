@@ -3,6 +3,7 @@ name = "bo-nao-rag"
 version = "0.1.0"
 description = "RAG over a Markdown second-brain, with source citations (CLI)."
 readme = "README.md"
+license = "MIT"
 requires-python = ">=3.12"
 dependencies = [
     "numpy>=2.5.3",

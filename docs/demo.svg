@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 262" font-family="'SFMono-Regular','Consolas','Menlo',monospace" font-size="13.5">
+  <rect width="820" height="262" rx="10" fill="#0d1117"/>
+  <rect width="820" height="34" rx="10" fill="#161b22"/>
+  <rect y="22" width="820" height="12" fill="#161b22"/>
+  <circle cx="21" cy="17" r="6" fill="#ff5f56"/>
+  <circle cx="41" cy="17" r="6" fill="#ffbd2e"/>
+  <circle cx="61" cy="17" r="6" fill="#27c93f"/>
+  <text x="410" y="21" fill="#8b949e" text-anchor="middle" font-size="12">second-brain-rag — ask your notes, get cited answers</text>
+
+  <text x="18" y="66"><tspan fill="#3fb950">$ </tspan><tspan fill="#c9d1d9">uv run python hoi.py </tspan><tspan fill="#a5d6ff">"cách chạy nhiều agent song song mà không đè file?"</tspan></text>
+  <text x="18" y="94" fill="#e6edf3">Mỗi agent một git worktree + nhánh riêng → không đè file của nhau;</text>
+  <text x="18" y="114" fill="#e6edf3">chạy analyze/test xong mới gộp tuần tự.</text>
+  <text x="18" y="140" fill="#8b949e">— Nguồn đã tra (top-6):</text>
+  <text x="18" y="160"><tspan fill="#8b949e">  · </tspan><tspan fill="#79c0ff">opencode-swarm-git-worktree.md · Bài học rút ra</tspan><tspan fill="#6e7681">   (cosine 0.63)</tspan></text>
+
+  <text x="18" y="204"><tspan fill="#3fb950">$ </tspan><tspan fill="#c9d1d9">uv run python hoi.py </tspan><tspan fill="#a5d6ff">"giá cổ phiếu VNM hôm nay bao nhiêu?"</tspan></text>
+  <text x="18" y="232"><tspan fill="#ffa657" font-weight="bold">Chưa có trong não.</tspan><tspan fill="#6e7681">   ← không bịa khi câu hỏi ngoài phạm vi dữ liệu</tspan></text>
+</svg>
