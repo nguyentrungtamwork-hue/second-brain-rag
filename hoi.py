@@ -3,7 +3,7 @@
     uv run python hoi.py "cau hoi cua ban"
     uv run python hoi.py -k 8 "cau hoi"
 
-Luồng: câu hỏi → embed → top-k chunk gần nhất (cosine) → nhồi vào gpt-4o-mini
+Luồng: câu hỏi → embed → top-k chunk gần nhất (cosine) → đưa vào CHAT_MODEL
 với luật "chỉ trả lời từ ngữ cảnh + trích nguồn". Không bịa.
 """
 from __future__ import annotations
@@ -30,7 +30,6 @@ def ask(question: str, k: int = 6) -> None:
     )
     resp = core.client().chat.completions.create(
         model=core.CHAT_MODEL,
-        temperature=0.2,
         messages=[
             {"role": "system", "content": SYSTEM},
             {"role": "user",

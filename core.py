@@ -20,7 +20,7 @@ from openai import OpenAI
 load_dotenv()
 
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "text-embedding-3-small")
-CHAT_MODEL = os.environ.get("CHAT_MODEL", "gpt-4o-mini")
+CHAT_MODEL = os.environ.get("CHAT_MODEL", "gpt-6-luna")
 BRAIN_DIR = pathlib.Path(
     os.environ.get(
         "BRAIN_DIR",
