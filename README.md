@@ -1,93 +1,135 @@
-# bo-nao-rag — Ask your Markdown "second brain" in plain language
+# second-brain-rag
 
-A small, production-minded **Retrieval-Augmented Generation (RAG)** engine that turns a
-folder of Markdown notes into a question-answering assistant **with exact source
-citations**. Built for my personal knowledge base ("bộ não thứ 2"), but it works on any
-Markdown corpus.
+**Ask your Markdown notes a question in the terminal. Get an answer, plus the note sections it was given.**
 
-> Ask *"what did I learn about running many AI agents in parallel?"* and get a grounded
-> answer plus the exact note and heading it came from — never a hallucination.
+[Run it](#run-it) · [Sources](#where-the-sources-come-from) · [What leaves your machine](#what-leaves-your-machine) · [Limits](#limits)
 
-## Why this exists
-Notes pile up faster than you can reread them. Full-text search finds *strings*; this finds
-*answers*. The design goal is **trustworthy retrieval**: every claim is traceable to a
-`file · heading`, and if the answer isn't in the notes, the assistant says so instead of
-guessing.
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/how-it-works-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/how-it-works-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/how-it-works-dark.svg">
+  <img alt="Notes are cut at headings, embedded by OpenAI and indexed locally. A question finds 6 chunks, and an OpenAI chat model answers from them." src="assets/how-it-works.svg">
+</picture>
+</p>
 
-## Architecture
-```mermaid
-flowchart LR
-    A[Markdown notes] -->|split by heading<br/>keep breadcrumb| B[Chunks]
-    B -->|OpenAI embeddings| C[(NumPy cosine index<br/>local, on-disk)]
-    Q[Question] -->|embed| C
-    C -->|top-k similar chunks| D[gpt-4o-mini<br/>answer only from context]
-    D --> E[Answer + citations<br/>file · heading]
-```
+**A good fit** if you keep notes in Markdown and are comfortable in a terminal. **Not a fit** for confidential notes: their text is sent to OpenAI. The model is asked to answer in the language of your question.
 
-- **Heading-aware chunking** — notes are split on Markdown headings and each chunk carries a
-  breadcrumb (`H1 > H2 > H3`). That breadcrumb *is* the citation, so sources are precise.
-- **Embeddings** — OpenAI `text-embedding-3-small` (cheap, strong multilingual incl.
-  Vietnamese). A custom embedding function keeps ChromaDB from loading its default ONNX model.
-- **Vector store** — a from-scratch cosine-similarity index over **NumPy**, persisted to a
-  local folder. Transparent and dependency-light; swap in ChromaDB / FAISS / LanceDB when the
-  corpus outgrows in-memory search.
-- **Answering** — `gpt-4o-mini` with a strict prompt: answer *only* from retrieved context,
-  cite every point, and admit when the notes don't cover it.
+## Run it
 
-## Tech stack
-Python 3.12 · [uv](https://github.com/astral-sh/uv) · OpenAI API · NumPy · python-dotenv
+Needs Python 3.12 or newer, [uv](https://github.com/astral-sh/uv) (a Python package manager), git, and your own paid OpenAI API key.
 
-## Quickstart
 ```bash
-uv sync                       # install deps
-cp .env.example .env          # then paste your OpenAI key into .env
+git clone https://github.com/nguyentrungtamwork-hue/second-brain-rag.git
+cd second-brain-rag
+uv sync
+cp .env.example .env
+```
 
-# index the bundled demo notes (no private data needed)
+Open `.env` and set `OPENAI_API_KEY` to your key. Then index the sample notes and ask:
+
+```bash
 uv run python index.py sample_docs
-
-# ask
-uv run python hoi.py "What is RAG and why cite sources?"
-```
-Point it at your own notes by setting `BRAIN_DIR` in `.env` (or `python index.py <folder>`).
-
-## Example
-
-![Cited answers — and a grounded "not found" when the notes don't cover the question](docs/demo.svg)
-
-```
-$ uv run python hoi.py "cách chạy nhiều agent song song?"
-
-Dùng git worktree: mỗi agent một thư mục + nhánh riêng nên không đè file nhau,
-xong test rồi mới gộp tuần tự [nguồn: KHO-TRI-THUC/tu-nguoi-khac/opencode-swarm-git-worktree.md · ...].
-
-— Nguồn đã tra (top-6):
-  · KHO-TRI-THUC/tu-nguoi-khac/opencode-swarm-git-worktree.md · Kỹ thuật cốt lõi
-  · ...
+uv run python hoi.py "How long did the best loaf stay in the fridge?"
 ```
 
-## Design decisions worth explaining
-- **Citations over cleverness.** The breadcrumb-as-citation makes answers auditable — the
-  feature I care about most in a knowledge tool.
-- **Grounded or silent.** The prompt forbids answering outside the retrieved context, so the
-  system fails loudly ("not in my notes") instead of confidently making things up.
-- **Privacy by separation.** This *code* is public; the *notes* stay private — the corpus is
-  read from `BRAIN_DIR` and never committed (`.chroma/` and `.env` are git-ignored).
-- **No hidden native deps.** Embeddings go through the OpenAI API, so there's no local model
-  download and no ONNX runtime to crash on.
+`hoi` is Vietnamese for "ask". The first command reports 7 files and 23 chunks. The second prints an answer, then a list headed `Sources given to the model (6 chunks):`. The sample notes are invented.
 
-## Roadmap
-- [x] **Phase 1** — CLI RAG with cited answers *(this repo)*
-- [ ] **Phase 2** — Streamlit web UI, ask from your phone
-- [ ] **Phase 3** — incremental re-index (only changed files)
-- [ ] **Phase 4** — fully offline option (local embeddings + LLM)
+## Use it on your own notes
 
-## Project layout
+```bash
+uv run python index.py "path/to/your/notes"
+uv run python hoi.py -k 8 "your question"
 ```
-core.py    chunking · embeddings · NumPy cosine vector store
-index.py   build the vector index from a notes folder
-hoi.py     ask a question, get a cited answer
-sample_docs/  runnable demo notes (so anyone can try it)
-```
+
+- `-k` sets how many chunks are sent to the chat model. The default is 6.
+- Each run of `index.py` replaces the previous index, including the sample one.
+- To avoid typing the folder each time, set `BRAIN_DIR` in `.env`.
+
+## How it works
+
+RAG (retrieval-augmented generation) means finding the relevant passages first, then asking a language model to answer from them.
+
+1. **Cut.** Every `.md` file is cut at its headings. A section longer than 1,200 characters is cut again, with 150 characters of overlap.
+2. **Embed.** OpenAI's `text-embedding-3-small` turns each chunk into a vector, a list of numbers that stands for its meaning.
+3. **Store.** Vectors and text are saved in `.index/`. There is no database to install.
+4. **Search.** Your question is embedded the same way. NumPy compares it with every chunk and keeps the 6 closest.
+5. **Answer.** `gpt-6-luna` receives the question and those chunks, with instructions to use nothing else and to cite each point.
+
+## Where the sources come from
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/source-line-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/source-line-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/source-line-dark.svg">
+  <img alt="The file path and headings above a passage become the source line that the program prints under the answer." src="assets/source-line.svg">
+</picture>
+</p>
+
+An answer shows sources in two places, and they deserve different levels of trust:
+
+| What you see | Who writes it | What it tells you |
+|---|---|---|
+| The list under the answer | The program | Which sections the model was given. Several chunks from one section appear as one line |
+| `[source: ...]` inside the answer | The language model | What the model says it used. It can be wrong |
+| "Not in the notes", or similar words | The language model | The model judged that the chunks don't cover the question |
+
+The last two are instructions in a prompt. No code checks them. To verify a claim, open the listed note at that heading.
+
+## What leaves your machine
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark) and (max-width: 600px)" srcset="assets/what-leaves-mobile-dark.svg">
+  <source media="(max-width: 600px)" srcset="assets/what-leaves-mobile.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/what-leaves-dark.svg">
+  <img alt="Indexing sends every chunk of your notes to OpenAI. Asking sends your question, then the question with the 6 closest chunks." src="assets/what-leaves.svg">
+</picture>
+</p>
+
+| When | Sent to OpenAI |
+|---|---|
+| Indexing, every run | The text of every chunk of every note, with its file path and headings |
+| Asking | Your question, then your question again with the closest chunks, their paths and headings, and the program's fixed instructions |
+
+- **On OpenAI's side:** its documentation says API data is not used for training unless you opt in, and that abuse-monitoring logs are kept for up to 30 days by default, or longer where the law requires ([data controls](https://developers.openai.com/api/docs/guides/your-data), read 2026-12-25).
+- **On your disk:** `.index/` holds a plain-text copy of your notes. Git ignores it, along with `.env`. Delete the folder to remove the copy.
+- **Folders that are skipped:** `.git`, `.obsidian`, `.claude`, `node_modules` and `.venv`. Everything else ending in `.md` is sent, so point the tool at a folder you are willing to share.
+
+## Keys and cost
+
+Both commands need `OPENAI_API_KEY`, and OpenAI bills your account. There is no mode that runs without a key yet.
+
+| Step | Default model | List price per 1M tokens (2026-12-25) |
+|---|---|---|
+| Index and search | `text-embedding-3-small` | $0.02 |
+| Answer | `gpt-6-luna` | $0.10 in, $0.50 out |
+
+A token is a piece of a word. The answer model may think before it writes, and that thinking is billed as output. To use another model, set `CHAT_MODEL` in `.env`. The real cost per question has not been measured yet. You can set a spending limit in your OpenAI account.
+
+## Limits
+
+- **It can still be wrong.** There is no similarity cut-off: the closest chunks are sent even when none of them is relevant. Check the listed notes.
+- **Every index run starts over.** All notes are embedded and billed again, even if one line changed. Index when you have a batch of changes.
+- **Not measured.** There are no accuracy or speed figures. The [automated tests](tests/test_core.py) cover cutting, searching and command options, not the quality of answers.
+
+## What's in the repo
+
+| Path | What it does |
+|---|---|
+| [`index.py`](index.py) | Builds the index from a folder of notes |
+| [`hoi.py`](hoi.py) | Asks a question; holds the prompt |
+| [`core.py`](core.py) | Cutting, embedding, storing and searching |
+| [`sample_docs/`](sample_docs) | Seven short notes to try it with |
+| [`tests/`](tests) | Tests that need no key: `uv run python -m unittest` |
+
+Not built yet: a web page for asking from a phone, re-indexing only changed files, and a fully offline mode.
+
+## Contributing
+
+See [CONTRIBUTING](.github/CONTRIBUTING.md). Report security problems [privately](.github/SECURITY.md).
 
 ## License
-Released under the [MIT License](LICENSE).
+
+[MIT](LICENSE)
