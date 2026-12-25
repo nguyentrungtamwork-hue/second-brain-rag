@@ -35,7 +35,7 @@ def require_key() -> str:
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise SystemExit(
-            "[loi] Chua co OPENAI_API_KEY. Copy .env.example -> .env roi dan khoa vao."
+            "[error] OPENAI_API_KEY is not set. Copy .env.example to .env and add your key."
         )
     return key
 
@@ -149,7 +149,7 @@ class VectorStore:
     @classmethod
     def load(cls) -> "VectorStore":
         if not _EMB_PATH.exists():
-            raise SystemExit("[loi] Chua co index. Chay 'uv run python index.py' truoc.")
+            raise SystemExit("[error] No index yet. Run 'uv run python index.py <folder>' first.")
         matrix = np.load(_EMB_PATH)
         metas = json.loads(_META_PATH.read_text(encoding="utf-8"))
         return cls(matrix, metas)

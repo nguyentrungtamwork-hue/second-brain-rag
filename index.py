@@ -20,21 +20,21 @@ def main() -> int:
         raise SystemExit("[error] No notes folder. Run: uv run python index.py <folder>, or set BRAIN_DIR in .env.")
     root = pathlib.Path(folder)
     if not root.exists():
-        raise SystemExit(f"[loi] Khong thay thu muc: {root}")
+        raise SystemExit(f"[error] Folder not found: {root}")
 
-    print(f"[index] Doc Markdown tu: {root}")
+    print(f"[index] Reading Markdown from: {root}")
     chunks = core.build_chunks(root)
     if not chunks:
-        raise SystemExit("[loi] Khong co chunk nao (thu muc rong?).")
+        raise SystemExit("[error] No chunks found. Is the folder empty?")
     files = len({c.source for c in chunks})
-    print(f"[index] {files} file -> {len(chunks)} chunk. Dang embed (OpenAI)...")
+    print(f"[index] {files} files -> {len(chunks)} chunks. Embedding with OpenAI...")
 
     t0 = time.time()
     store = core.VectorStore.build(chunks)
     store.save()
-    print(f"[index] XONG sau {time.time() - t0:.1f}s. "
-          f"Chi muc: {len(store)} chunk, {store.matrix.shape[1]} chieu.")
-    print(f"[index] Luu tai: {core.INDEX_DIR}")
+    print(f"[index] Done in {time.time() - t0:.1f}s. "
+          f"Index: {len(store)} chunks, {store.matrix.shape[1]} dimensions.")
+    print(f"[index] Saved to: {core.INDEX_DIR}")
     return 0
 
 
