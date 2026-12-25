@@ -1,10 +1,10 @@
 # One real run on the sample notes
 
-Recorded on 2026-12-25 with `gpt-6-luna` and `text-embedding-3-small`, called through OpenRouter, on Windows 10. The output is copied as printed, except that the folder path in the first block is shortened. Times cover the API calls only, not program start-up. Your wording, scores and times will differ.
+Recorded on 2026-12-25 with `gpt-6-luna` and `text-embedding-3-small`, called through OpenRouter, on Windows 10. A small script called the same two programs to record the tokens. The output is copied as printed, except that the folder path in the first block is shortened. Times cover the API calls only, not program start-up. Your wording, scores and times will differ.
 
 Seven questions, asked once each. Together they cost $0.0006, worked out from the token counts below and list prices ($0.02 per 1M tokens for embedding, $0.10 in and $0.50 out for answers). This shows that the tool runs. It is too small to say how often it is right.
 
-To repeat it, run each command below. The notes in [`sample_docs/`](../sample_docs) are invented.
+To repeat it, run each command below. The notes in [`sample_docs/`](../sample_docs) are invented or general explanations.
 
 ## Index the notes
 
@@ -156,4 +156,4 @@ Sources given to the model (6 chunks):
   · what-is-rag.md · Retrieval-Augmented Generation (RAG) > What it is   (cosine 0.07)
 ```
 
-Tokens: 679 in, 179 out. Time waiting for the API: 2.8 s.
+Tokens: 679 in, 179 out, of which 165 were spent thinking. Time waiting for the API: 2.8 s.

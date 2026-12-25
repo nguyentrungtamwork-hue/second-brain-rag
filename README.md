@@ -33,7 +33,7 @@ uv run python index.py sample_docs
 uv run python hoi.py "How long did the best loaf stay in the fridge?"
 ```
 
-`hoi` is Vietnamese for "ask". The first command reports 7 files and 23 chunks. The second prints an answer, then a list headed `Sources given to the model (6 chunks):`. The sample notes are invented.
+`hoi` is Vietnamese for "ask". The first command reports 7 files and 23 chunks. The second prints an answer, then a list headed `Sources given to the model (6 chunks):`. The sample notes are invented or general explanations.
 
 ## What you get
 
@@ -65,7 +65,7 @@ Sources given to the model (6 chunks):
   · what-is-rag.md · Retrieval-Augmented Generation (RAG) > Why cite sources   (cosine 0.06)
 ```
 
-The second answer is the reason to check: the model correctly says the notes don't cover it, but still adds a citation that points nowhere. The list below it is printed by the program, and the low scores show that nothing matched well.
+The second answer is the reason to check: the model correctly says the notes don't cover it, but still adds a citation that points nowhere. The list below it is printed by the program. Its scores are low, but a low score alone proves nothing: in the same run, a Vietnamese question about an English note was answered correctly with a top score of 0.19.
 
 ## Use it on your own notes
 
@@ -125,8 +125,8 @@ The last two are instructions in a prompt. No code checks them. To verify a clai
 | Indexing, every run | The text of every chunk of every note, with its file path and headings |
 | Asking | Your question, then your question again with the closest chunks, their paths and headings, and the program's fixed instructions |
 
-- **On OpenAI's side:** its documentation says API data is not used for training unless you opt in, and that abuse-monitoring logs are kept for up to 30 days by default, or longer where the law requires ([data controls](https://developers.openai.com/api/docs/guides/your-data), read 2026-12-25).
-- **If you use another provider:** setting `OPENAI_BASE_URL` in `.env` sends everything above to that address instead, for example OpenRouter. Its data rules then apply too.
+- **On OpenAI's side:** its documentation says API data is not used for training unless you opt in, and that abuse-monitoring logs are kept for up to 30 days by default, or longer where the law or safety reasons require it ([data controls](https://developers.openai.com/api/docs/guides/your-data), read 2026-12-25).
+- **If you use another provider:** setting `OPENAI_BASE_URL` in `.env` sends everything above to that address instead, for example OpenRouter. Its data rules then apply too, and it may need different model names in `EMBED_MODEL` and `CHAT_MODEL`.
 - **On your disk:** `.index/` holds a plain-text copy of your notes. Git ignores it, along with `.env`. Delete the folder to remove the copy.
 - **Folders that are skipped:** `.git`, `.obsidian`, `.claude`, `node_modules` and `.venv`. Everything else ending in `.md` is sent, so point the tool at a folder you are willing to share.
 
@@ -145,7 +145,7 @@ A token is a piece of a word. The answer model may think before it writes, and t
 
 - **It can still be wrong.** There is no similarity cut-off: the closest chunks are sent even when none of them is relevant. Check the listed notes.
 - **Every index run starts over.** All notes are embedded and billed again, even if one line changed. Index when you have a batch of changes.
-- **Accuracy has not been measured.** The recorded run is seven questions, asked once. The [automated tests](tests/test_core.py) cover cutting, searching and command options, not the quality of answers.
+- **Accuracy has not been measured.** The recorded run is seven questions, asked once. The [automated tests](tests/test_core.py) cover cutting, searching and command options, not the quality of answers. Try a few questions you already know the answer to before you rely on it.
 
 ## What's in the repo
 
