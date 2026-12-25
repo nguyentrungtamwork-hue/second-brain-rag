@@ -1,5 +1,5 @@
 [project]
-name = "bo-nao-rag"
+name = "second-brain-rag"
 version = "0.1.0"
 description = "RAG over a Markdown second-brain, with source citations (CLI)."
 readme = "README.md"
