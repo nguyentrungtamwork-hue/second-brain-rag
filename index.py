@@ -15,6 +15,7 @@ import core
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
     folder = sys.argv[1] if len(sys.argv) > 1 else core.BRAIN_DIR
     if not folder:
         raise SystemExit("[error] No notes folder. Run: uv run python index.py <folder>, or set BRAIN_DIR in .env.")

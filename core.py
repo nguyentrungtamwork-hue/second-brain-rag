@@ -84,8 +84,14 @@ def chunk_markdown(path: pathlib.Path, root: pathlib.Path) -> list[Chunk]:
             cid = hashlib.md5(f"{rel}|{bc}|{i}".encode()).hexdigest()[:16]
             chunks.append(Chunk(cid, f"[{rel} · {bc}]\n{piece}", rel, bc))
 
+    fence = ""  # dấu mở khối mã đang đọc; trong khối mã, "# ..." không phải tiêu đề
     for ln in lines:
-        m = re.match(r"^(#{1,6})\s+(.*)$", ln)
+        f = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", ln)
+        if f and not fence and not (f[1][0] == "`" and "`" in f[2]):
+            fence = f[1]
+        elif f and fence and f[1].startswith(fence) and not f[2].strip():
+            fence = ""
+        m = None if fence else re.match(r"^(#{1,6})\s+(.*)$", ln)
         if m:
             flush()
             level = len(m.group(1))
@@ -100,7 +106,7 @@ def chunk_markdown(path: pathlib.Path, root: pathlib.Path) -> list[Chunk]:
 
 def iter_markdown(root: pathlib.Path):
     for p in sorted(root.rglob("*.md")):
-        if any(part in SKIP_DIRS for part in p.parts):
+        if any(part in SKIP_DIRS for part in p.relative_to(root).parts):
             continue
         yield p
 

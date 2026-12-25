@@ -8,6 +8,7 @@ với luật "chỉ trả lời từ ngữ cảnh + trích nguồn". Không bị
 """
 from __future__ import annotations
 
+import argparse
 import sys
 
 import core
@@ -46,14 +47,19 @@ def ask(question: str, k: int = 6) -> None:
             print(f"  · {key}   (cosine {score:.2f})")
 
 
+def positive(text: str) -> int:
+    if not text.isdecimal() or int(text) < 1:
+        raise argparse.ArgumentTypeError(f"needs a whole number of 1 or more, got {text!r}")
+    return int(text)
+
+
 def main() -> int:
-    args = sys.argv[1:]
-    k = 6
-    if args and args[0] == "-k":
-        k, args = int(args[1]), args[2:]
-    if not args:
-        raise SystemExit('Usage: uv run python hoi.py "your question"')
-    ask(" ".join(args), k=k)
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows: lưu ra tệp không văng lỗi bảng mã
+    parser = argparse.ArgumentParser(description="Ask your indexed Markdown notes a question.")
+    parser.add_argument("-k", type=positive, default=6, metavar="N", help="chunks to send (default: 6)")
+    parser.add_argument("question", nargs="+")
+    args = parser.parse_args()
+    ask(" ".join(args.question), k=args.k)
     return 0
 
 
