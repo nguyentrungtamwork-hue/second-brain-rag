@@ -12,12 +12,11 @@ import sys
 
 import core
 
-SYSTEM = """Bạn là trợ lý tri thức cho "bộ não thứ 2" của Anh Tâm.
+SYSTEM = """Bạn là trợ lý tri thức cho kho ghi chú của người dùng.
 LUẬT:
 - CHỈ trả lời dựa trên NGỮ CẢNH được cung cấp. Tuyệt đối không bịa.
 - Sau mỗi ý, trích nguồn dạng [nguồn: <source> · <heading>].
-- Nếu ngữ cảnh KHÔNG đủ để trả lời, nói thẳng: "Chưa có trong não" và gợi ý
-  thêm câu hỏi vào CHUA-BIET-CAN-TIM. KHÔNG suy diễn ngoài ngữ cảnh.
+- Nếu ngữ cảnh KHÔNG đủ để trả lời, nói thẳng: "Chưa có trong ghi chú". KHÔNG suy diễn ngoài ngữ cảnh.
 - Trả lời tiếng Việt, ngắn gọn, đi thẳng."""
 
 

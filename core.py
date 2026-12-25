@@ -21,12 +21,7 @@ load_dotenv()
 
 EMBED_MODEL = os.environ.get("EMBED_MODEL", "text-embedding-3-small")
 CHAT_MODEL = os.environ.get("CHAT_MODEL", "gpt-6-luna")
-BRAIN_DIR = pathlib.Path(
-    os.environ.get(
-        "BRAIN_DIR",
-        r"C:\Users\Admin\Documents\ANH TAM DEP TRAI\HE-THONG-AI",
-    )
-)
+BRAIN_DIR = os.environ.get("BRAIN_DIR", "")
 INDEX_DIR = pathlib.Path(
     os.environ.get("INDEX_DIR", str(pathlib.Path(__file__).parent / ".index"))
 )
