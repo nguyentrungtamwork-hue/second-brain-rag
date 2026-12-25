@@ -35,6 +35,38 @@ uv run python hoi.py "How long did the best loaf stay in the fridge?"
 
 `hoi` is Vietnamese for "ask". The first command reports 7 files and 23 chunks. The second prints an answer, then a list headed `Sources given to the model (6 chunks):`. The sample notes are invented.
 
+## What you get
+
+One question the notes answer, and one they don't. Copied from a real run on 2026-12-25 with the default models, called through OpenRouter; [all seven questions](examples/sample-run.md) are in the repo.
+
+```text
+$ uv run python hoi.py "How long did the best loaf stay in the fridge?"
+
+The best loaf stayed in the fridge for 14 hours. [source: sourdough-log.md · Sourdough log > Country loaf, third attempt]
+
+Sources given to the model (6 chunks):
+  · sourdough-log.md · Sourdough log > Country loaf, third attempt   (cosine 0.53)
+  · sourdough-log.md · Sourdough log > Baking times   (cosine 0.44)
+  · sourdough-log.md · Sourdough log > What went wrong before   (cosine 0.41)
+  · sourdough-log.md · Sourdough log   (cosine 0.34)
+  · home-server.md · Home server > Backups   (cosine 0.19)
+  · reading-notes.md · Reading notes > Weekly review   (cosine 0.17)
+
+$ uv run python hoi.py "When is the electricity bill due?"
+
+The electricity bill due date is not in the notes. [source: none · not found]
+
+Sources given to the model (6 chunks):
+  · reading-notes.md · Reading notes > Weekly review   (cosine 0.12)
+  · home-server.md · Home server > Restart after a power cut   (cosine 0.09)
+  · sourdough-log.md · Sourdough log > Baking times   (cosine 0.08)
+  · trip-planning.md · Trip planning > Packing for the mountains   (cosine 0.08)
+  · home-server.md · Home server > Backups   (cosine 0.06)
+  · what-is-rag.md · Retrieval-Augmented Generation (RAG) > Why cite sources   (cosine 0.06)
+```
+
+The second answer is the reason to check: the model correctly says the notes don't cover it, but still adds a citation that points nowhere. The list below it is printed by the program, and the low scores show that nothing matched well.
+
 ## Use it on your own notes
 
 ```bash
@@ -94,6 +126,7 @@ The last two are instructions in a prompt. No code checks them. To verify a clai
 | Asking | Your question, then your question again with the closest chunks, their paths and headings, and the program's fixed instructions |
 
 - **On OpenAI's side:** its documentation says API data is not used for training unless you opt in, and that abuse-monitoring logs are kept for up to 30 days by default, or longer where the law requires ([data controls](https://developers.openai.com/api/docs/guides/your-data), read 2026-12-25).
+- **If you use another provider:** setting `OPENAI_BASE_URL` in `.env` sends everything above to that address instead, for example OpenRouter. Its data rules then apply too.
 - **On your disk:** `.index/` holds a plain-text copy of your notes. Git ignores it, along with `.env`. Delete the folder to remove the copy.
 - **Folders that are skipped:** `.git`, `.obsidian`, `.claude`, `node_modules` and `.venv`. Everything else ending in `.md` is sent, so point the tool at a folder you are willing to share.
 
@@ -106,13 +139,13 @@ Both commands need `OPENAI_API_KEY`, and OpenAI bills your account. There is no 
 | Index and search | `text-embedding-3-small` | $0.02 |
 | Answer | `gpt-6-luna` | $0.10 in, $0.50 out |
 
-A token is a piece of a word. The answer model may think before it writes, and that thinking is billed as output. To use another model, set `CHAT_MODEL` in `.env`. The real cost per question has not been measured yet. You can set a spending limit in your OpenAI account.
+A token is a piece of a word. The answer model may think before it writes, and that thinking is billed as output. To use another model, set `CHAT_MODEL` in `.env`. In the recorded run, seven questions cost $0.0006 in total, about one US cent per 100 questions, at list prices and with short notes ([token counts](examples/sample-run.md)). Longer sections cost more. You can set a spending limit in your OpenAI account.
 
 ## Limits
 
 - **It can still be wrong.** There is no similarity cut-off: the closest chunks are sent even when none of them is relevant. Check the listed notes.
 - **Every index run starts over.** All notes are embedded and billed again, even if one line changed. Index when you have a batch of changes.
-- **Not measured.** There are no accuracy or speed figures. The [automated tests](tests/test_core.py) cover cutting, searching and command options, not the quality of answers.
+- **Accuracy has not been measured.** The recorded run is seven questions, asked once. The [automated tests](tests/test_core.py) cover cutting, searching and command options, not the quality of answers.
 
 ## What's in the repo
 
@@ -122,6 +155,7 @@ A token is a piece of a word. The answer model may think before it writes, and t
 | [`hoi.py`](hoi.py) | Asks a question; holds the prompt |
 | [`core.py`](core.py) | Cutting, embedding, storing and searching |
 | [`sample_docs/`](sample_docs) | Seven short notes to try it with |
+| [`examples/`](examples/sample-run.md) | One real run: questions, answers, tokens |
 | [`tests/`](tests) | Tests that need no key: `uv run python -m unittest` |
 
 Not built yet: a web page for asking from a phone, re-indexing only changed files, and a fully offline mode.
