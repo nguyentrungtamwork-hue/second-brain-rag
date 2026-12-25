@@ -1,8 +1,8 @@
-"""Core RAG: đọc Markdown → chunk theo heading → embed (OpenAI) → tìm cosine.
+"""The core: read Markdown, cut it at headings, embed it with OpenAI, search by cosine.
 
-Vector store là một chỉ mục cosine-similarity **thuần NumPy** (lưu ra file local):
-đơn giản, minh bạch, không phụ thuộc thư viện native. Với kho nhỏ/vừa là quá đủ;
-có thể thay bằng ChromaDB/FAISS/LanceDB khi cần scale (xem README).
+The vector store is a plain NumPy cosine index saved to a local folder: small, easy
+to read, and without native database libraries. It compares a question with every
+chunk, which is enough for small and medium collections of notes.
 """
 from __future__ import annotations
 
@@ -49,7 +49,7 @@ def client() -> OpenAI:
 class Chunk:
     id: str
     text: str
-    source: str   # đường dẫn tương đối, vd BO-NAO/BAI-HOC-CHUNG.md
+    source: str   # path below the notes folder, e.g. home-server.md
     heading: str  # breadcrumb H1 > H2 > H3
 
 
@@ -64,7 +64,7 @@ def _split_long(text: str, max_chars: int = 1200, overlap: int = 150) -> list[st
 
 
 def chunk_markdown(path: pathlib.Path, root: pathlib.Path) -> list[Chunk]:
-    """Cắt 1 file .md theo heading, kèm breadcrumb làm nguồn trích dẫn."""
+    """Cut one .md file at its headings; the path of headings becomes the source."""
     rel = str(path.relative_to(root)).replace("\\", "/")
     lines = path.read_text(encoding="utf-8", errors="ignore").splitlines()
     stack: list[tuple[int, str]] = []
@@ -84,12 +84,12 @@ def chunk_markdown(path: pathlib.Path, root: pathlib.Path) -> list[Chunk]:
             cid = hashlib.md5(f"{rel}|{bc}|{i}".encode()).hexdigest()[:16]
             chunks.append(Chunk(cid, f"[{rel} · {bc}]\n{piece}", rel, bc))
 
-    fence = ""  # dấu mở khối mã đang đọc; trong khối mã, "# ..." không phải tiêu đề
+    fence = ""  # the fence that opened the current code block; "# ..." inside is not a heading
     for ln in lines:
-        f = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", ln)
-        if f and not fence and not (f[1][0] == "`" and "`" in f[2]):
-            fence = f[1]
-        elif f and fence and f[1].startswith(fence) and not f[2].strip():
+        f = re.match(r"^\s*((?:(?:[-*+]|\d+[.)])\s+)*)(`{3,}|~{3,})(.*)$", ln)  # may follow a list marker
+        if f and not fence and not (f[2][0] == "`" and "`" in f[3]):
+            fence = f[2]
+        elif f and fence and not f[1] and f[2].startswith(fence) and not f[3].strip():
             fence = ""
         m = None if fence else re.match(r"^(#{1,6})\s+(.*)$", ln)
         if m:
@@ -120,22 +120,22 @@ def build_chunks(root: pathlib.Path) -> list[Chunk]:
 
 # ---------- Embeddings ----------
 def embed_texts(texts: list[str], batch: int = 100) -> np.ndarray:
-    """Embed danh sách text bằng OpenAI, trả về ma trận (N, d) float32."""
+    """Embed a list of texts with OpenAI and return an (N, d) float32 matrix."""
     oa = client()
     vectors: list[list[float]] = []
     for i in range(0, len(texts), batch):
         resp = oa.embeddings.create(model=EMBED_MODEL, input=texts[i:i + batch])
         vectors.extend(d.embedding for d in resp.data)
     arr = np.asarray(vectors, dtype=np.float32)
-    # chuẩn hoá về vector đơn vị → cosine = tích vô hướng
+    # scale to unit length, so cosine similarity is a dot product
     arr /= np.linalg.norm(arr, axis=1, keepdims=True) + 1e-9
     return arr
 
 
-# ---------- Vector store (NumPy, lưu file) ----------
+# ---------- Vector store (NumPy, saved to files) ----------
 class VectorStore:
     def __init__(self, matrix: np.ndarray, metas: list[dict]):
-        self.matrix = matrix          # (N, d), đã chuẩn hoá đơn vị
+        self.matrix = matrix          # (N, d), unit length
         self.metas = metas            # [{source, heading, text}]
 
     @classmethod
@@ -164,7 +164,7 @@ class VectorStore:
         return len(self.metas)
 
     def search(self, query: str, k: int = 6) -> list[tuple[float, dict]]:
-        q = embed_texts([query])[0]              # (d,), đã chuẩn hoá
-        sims = self.matrix @ q                   # cosine với mọi chunk
+        q = embed_texts([query])[0]              # (d,), unit length
+        sims = self.matrix @ q                   # cosine with every chunk
         top = np.argsort(-sims)[:k]
         return [(float(sims[i]), self.metas[i]) for i in top]

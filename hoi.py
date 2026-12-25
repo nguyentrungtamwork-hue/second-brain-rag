@@ -1,10 +1,10 @@
-"""Hỏi bộ não bằng ngôn ngữ tự nhiên — trả lời CÓ TRÍCH NGUỒN.
+"""Ask your notes a question and get an answer with the sources it was given.
 
-    uv run python hoi.py "cau hoi cua ban"
-    uv run python hoi.py -k 8 "cau hoi"
+    uv run python hoi.py "your question"
+    uv run python hoi.py -k 8 "your question"
 
-Luồng: câu hỏi → embed → top-k chunk gần nhất (cosine) → đưa vào CHAT_MODEL
-với luật "chỉ trả lời từ ngữ cảnh + trích nguồn". Không bịa.
+Embed the question, take the k closest chunks, and send them to CHAT_MODEL with
+instructions to use nothing else. The prompt asks for this; no code enforces it.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ def positive(text: str) -> int:
 
 
 def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")  # Windows: lưu ra tệp không văng lỗi bảng mã
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows: keep redirected output from failing
     parser = argparse.ArgumentParser(description="Ask your indexed Markdown notes a question.")
     parser.add_argument("-k", type=positive, default=6, metavar="N", help="chunks to send (default: 6)")
     parser.add_argument("question", nargs="+")

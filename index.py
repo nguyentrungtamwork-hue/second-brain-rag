@@ -1,9 +1,9 @@
-"""Nạp bộ não vào vector store.
+"""Build the vector index from a folder of notes.
 
-    uv run python index.py [thư_mục]     (mặc định: BRAIN_DIR trong .env)
+    uv run python index.py [folder]     (default: BRAIN_DIR in .env)
 
-Cắt .md theo heading → embed OpenAI → lưu chỉ mục cosine (NumPy) ra .index/.
-GĐ1 dựng lại toàn bộ mỗi lần (đủ nhanh cho kho nhỏ).
+Cuts .md files at headings, embeds them with OpenAI, saves the index to .index/.
+Every run rebuilds the whole index.
 """
 from __future__ import annotations
 
